@@ -1,0 +1,31 @@
+# Garde-fou SDD — masque le contexte inutile à Claude Code (format .gitignore)
+
+# Builds & artefacts
+dist/
+build/
+.next/
+out/
+coverage/
+
+# Dépendances
+node_modules/
+.venv/
+__pycache__/
+
+# Logs
+*.log
+logs/
+
+# Specs archivées hors contexte (features terminées)
+_docs/specs/archives/
+
+# NB : on ne masque PAS _docs/specs/.plan-*.md — le plan de la feature en cours
+# est la checklist d'avancement, indispensable à la reprise (/sdd-status,
+# /sdd-implement après interruption).
+
+# Spécifique Android/Gradle
+.gradle/
+.kotlin/
+**/build/
+local.properties
+spikes/**/fixtures/

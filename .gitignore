@@ -1,0 +1,31 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+**/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Fichiers locaux et secrets
+local.properties
+*.keystore
+*.jks
+keystore.properties
+
+# Divers
+.DS_Store
+*.log
+
+# Fixtures régénérables (spikes/id3-tags/tools/make_fixtures.py)
+spikes/**/fixtures/
+
+# Fichiers de travail SDD (non versionnés)
+_docs/specs/.*
+!_docs/specs/.gitkeep
+_docs/specs/archives/.*
+!_docs/specs/archives/.gitkeep

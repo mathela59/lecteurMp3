@@ -1,0 +1,3 @@
+[submodule "projet-gira"]
+	path = projet-gira
+	url = git@github.com:mathela59/mp3-gira.git
