@@ -21,13 +21,67 @@
 
 ### Architecture
 
-- MVVM, couches data / domain / ui, coroutines et `Flow` ; conventions détaillées à fixer
-  par GIRA-19. Injection par Hilt (GIRA-18), dispatchers injectés (GIRA-20).
+Conventions fixées par GIRA-17 (GIRA-18 Hilt, GIRA-19 MVVM, GIRA-20 dispatchers).
+
+**Couches et sens des dépendances** — `ui → domain → data`, jamais l'inverse :
+
+| Couche | Où | Contenu | Interdit |
+|---|---|---|---|
+| ui | `feature/*` | écran `@Composable`, `ViewModel`, `UiState` | accès direct à Room, MediaStore, DataStore, fichiers |
+| domain | `core/data` (paquet `domain`), facultative | cas d'usage `XxxUseCase` (une `operator fun invoke`) quand une logique combine plusieurs dépôts ou est partagée par plusieurs écrans | dépendance Android (sauf types du modèle) |
+| data | `core/data`, `core/player` | interface `XxxRepository` + implémentation `DefaultXxxRepository`, sources (DAO Room, MediaStore, DataStore, jaudiotagger) | exposer une entité Room ou un `Cursor` hors du module |
+
+- Un `ViewModel` dépend d'interfaces de dépôt ou de cas d'usage, jamais d'une implémentation.
+- Pas de cas d'usage « passe-plat » qui ne fait qu'appeler un dépôt : le `ViewModel` appelle
+  alors le dépôt directement.
+- Un `feature/*` ne dépend jamais d'un autre `feature/*` (cf. `../architecture/patterns.md`).
+
+**ViewModel et état d'écran (flux unidirectionnel)**
+
+- Un écran = un `@HiltViewModel class XxxViewModel @Inject constructor(...) : ViewModel()`.
+- L'état est **un seul** `val uiState: StateFlow<XxxUiState>` ; `XxxUiState` est une
+  `sealed interface` (`Loading`, `Success(...)`, `Error`) ou une `data class` immuable.
+  Il est dérivé des `Flow` des dépôts par
+  `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), XxxUiState.Loading)`.
+- Les actions de l'utilisateur sont des **fonctions publiques** du ViewModel (`onPlayClick(id)`) ;
+  pas de `MutableStateFlow` exposé, pas de `LiveData`.
+- Événements ponctuels (snackbar, navigation) : modélisés **dans l'état** puis acquittés
+  (`onMessageShown()`), pas de `Channel`/`SharedFlow` d'événements.
+- Côté Compose : l'écran « route » récupère le ViewModel par `hiltViewModel()` et collecte
+  par `collectAsStateWithLifecycle()` ; il passe état et lambdas à un composable **sans
+  ViewModel** (prévisualisable et testable).
+
+**Coroutines et `Flow`**
+
+- Lecture continue : le dépôt expose un `Flow<T>` (Room, DataStore) ; opération ponctuelle :
+  `suspend fun`. Pas de callback ni de `LiveData` dans `data`.
+- Une fonction `suspend` est **main-safe** : c'est la couche data qui change de thread par
+  `withContext(ioDispatcher)` ou `flowOn(ioDispatcher)`, pas l'appelant.
+- **Dispatchers injectés** : jamais `Dispatchers.IO` / `Dispatchers.Default` en dur. Les
+  recevoir par constructeur avec `@Dispatcher(LecteurDispatcher.IO)` (`:core:common`).
+  `Dispatchers.Main` n'est pas injecté : `viewModelScope` l'utilise déjà.
+- Travail qui doit survivre à un écran : `@ApplicationScope CoroutineScope` injecté
+  (`SupervisorJob` + `Default`), jamais `GlobalScope`.
+
+**Injection (Hilt)**
+
+- Hilt, génération par **KSP** (pas de kapt). Un module qui déclare des classes injectées
+  applique le plugin `lecteur.android.hilt` (déjà inclus par `lecteur.android.feature`).
+- Injection **par constructeur** (`@Inject constructor`) par défaut ; `@Provides` seulement
+  pour un type tiers ou une construction par fabrique (Room, DataStore, `ExoPlayer`).
+- Liaison interface → implémentation : `@Binds` dans un `abstract class` `@Module`.
+- Modules Hilt dans le paquet `di` du module Gradle, `internal`, nommés `XxxModule`,
+  installés dans `SingletonComponent` sauf besoin contraire ; `@Singleton` uniquement pour
+  ce qui porte un état partagé ou coûte cher (base Room, lecteur).
+- Points d'entrée : `LecteurApplication` (`@HiltAndroidApp`), `MainActivity`
+  (`@AndroidEntryPoint`) ; le futur `MediaLibraryService` (GIRA-69) sera aussi `@AndroidEntryPoint`.
 
 ### Structure & nommage
 
 - Package racine `fr.lecteurmp3` ; namespace d'un module = `fr.lecteurmp3.<couche>.<nom>`
   (ex. `fr.lecteurmp3.core.data`).
+- `:core:common` : code transverse sans dépendance métier (dispatchers, scopes) ; tout
+  module `core/*` peut en dépendre, il ne dépend d'aucun autre module du projet.
 - Chaque module applique **un plugin de convention** `lecteur.android.*` et ne redéclare
   ni SDK ni options Java (cf. `../architecture/patterns.md`).
 - Toute dépendance passe par `gradle/libs.versions.toml` (alias `libs.*`).

@@ -18,7 +18,8 @@ backend, pas de compte utilisateur, pas d'iOS (même à terme).
   dans les paramètres développeur d'Android Auto (GIRA-185) ;
 - `minSdk` = version du téléphone (36) : pas de code de compatibilité.
 
-**État au 2026-12-06 :** squelette. Les modules sont déclarés mais vides ;
+**État au 2026-12-06 :** squelette. Socle d'architecture posé (GIRA-17 : Hilt, dispatchers
+injectés dans `:core:common`, conventions MVVM). Les autres modules sont déclarés mais vides ;
 `app/src/main/kotlin/fr/lecteurmp3/MainActivity.kt` est un écran provisoire (remplacé par
 GIRA-22 navigation, GIRA-24 thème, GIRA-25 écrans). Seul savoir technique validé : le
 spike ID3 (`spikes/id3-tags/RAPPORT.md`, GIRA-217).
@@ -45,6 +46,7 @@ stockage partagé (accès à tous les fichiers acceptable, usage personnel).
 | Données | MediaStore → Room (FTS), DataStore | prévu |
 | Tags ID3 | jaudiotagger 3.0.1 | validé, GIRA-217 |
 | Build | AGP 9.5.3, plugins de convention `build-logic/`, catalogue de versions | `build-logic/convention/` |
+| Injection | Hilt 2.61 (KSP 2.3.15), `androidx.hilt` 1.4.0 ; coroutines 1.11.0 | GIRA-18, GIRA-20 |
 | Cible | minSdk 36, targetSdk 36, compileSdk 37.2, Java/Kotlin 21 | `libs.versions.toml`, `ProjectExtensions.kt` |
 
 > **compileSdk 37.2** : imposé par Compose BOM 2026.12.00 (`androidx.compose.ui` 1.13 exige
@@ -55,7 +57,6 @@ Prévus par le backlog, pas encore déclarés dans le build :
 
 | Brique | Usage | Ticket |
 |---|---|---|
-| Hilt | injection de dépendances | GIRA-18 |
 | Navigation Compose (type-safe) | navigation, retour prédictif | GIRA-22 |
 | Room (+ FTS4) | bibliothèque, playlists, livres, index de recherche | GIRA-42, GIRA-150 |
 | DataStore | préférences, réglages d'égaliseur | GIRA-174 |
@@ -66,7 +67,8 @@ Prévus par le backlog, pas encore déclarés dans le build :
 | Jetpack Glance | widget | GIRA-201 |
 | ktlint, detekt, JUnit 5, MockK, Turbine, tests UI Compose | qualité et tests | GIRA-31 à GIRA-33 |
 
-**Modules** (`settings.gradle.kts`) : `:app` (assemblage), `:core:data`, `:core:player`,
+**Modules** (`settings.gradle.kts`) : `:app` (assemblage), `:core:common` (dispatchers,
+scopes), `:core:data`, `:core:player`,
 `:core:ui`, `:feature:{library,audiobooks,player,playlists,search,settings}`.
 `spikes/` = prototypes jetables, hors build principal.
 
@@ -88,13 +90,16 @@ commit à ce jour** (2026-12-06).
 - `lecteur.android.application` / `lecteur.android.library` : SDK et Java 21 communs
   (`ProjectExtensions.kt:configureAndroidCommon`).
 - `lecteur.android.compose` : active Compose et ajoute BOM, ui, material3, tooling.
-- `lecteur.android.feature` = library + compose + `:core:ui` + lifecycle-compose.
+- `lecteur.android.hilt` : KSP + plugin Hilt + `hilt-android` / `hilt-android-compiler`.
+- `lecteur.android.feature` = library + compose + hilt + `:core:ui` + lifecycle-compose +
+  `hilt-lifecycle-viewmodel-compose`.
 - Release de `:app` : R8 minify + shrink resources (`app/build.gradle.kts`). APK release
   encore non signé (keystore : GIRA-35).
 
 ### Point d'entrée (`app/`)
 
-- `MainActivity` provisoire : `enableEdgeToEdge()` + `darkColorScheme()` par défaut.
+- `LecteurApplication` (`@HiltAndroidApp`, déclarée dans le manifeste) : racine du graphe Hilt.
+- `MainActivity` provisoire (`@AndroidEntryPoint`) : `enableEdgeToEdge()` + `darkColorScheme()` par défaut.
   Défaut connu : les icônes de la barre d'état restent sombres sur fond sombre quand le
   système est en thème clair → à traiter avec le thème (GIRA-24, `SystemBarStyle.dark`).
 

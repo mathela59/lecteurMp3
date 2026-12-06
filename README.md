@@ -10,6 +10,7 @@ Fonctionnalités prévues : bibliothèque et indexation, lecture en arrière-pla
 |---|---|
 | Langage, interface | Kotlin, Jetpack Compose, Material 3 |
 | Lecture | Media3 (ExoPlayer + `MediaLibraryService`) |
+| Injection | Hilt (KSP), dispatchers injectés |
 | Données | MediaStore vers Room (FTS pour la recherche), DataStore |
 | Tags ID3 | jaudiotagger 3.0.1, validé par le spike GIRA-217 (voir `spikes/id3-tags/RAPPORT.md`) |
 | Cible | minSdk 36 (Android 16), targetSdk 36, compileSdk 37.2, Java/Kotlin 21 |
@@ -18,6 +19,7 @@ Fonctionnalités prévues : bibliothèque et indexation, lecture en arrière-pla
 
 ```
 app/                 point d'entrée, assemble les modules
+core/common          dispatchers et scopes injectés (Hilt)
 core/data            MediaStore, Room, DataStore, tags
 core/player          service Media3 et contrôleur de lecture
 core/ui              thème et composants Compose partagés
@@ -38,7 +40,8 @@ Toutes les versions sont dans `gradle/libs.versions.toml`. Les réglages communs
 | `lecteur.android.application` | module `:app` |
 | `lecteur.android.library` | modules `:core:*` |
 | `lecteur.android.compose` | ajoute Compose à un module |
-| `lecteur.android.feature` | modules `:feature:*` : bibliothèque, Compose et `:core:ui` |
+| `lecteur.android.hilt` | ajoute Hilt (KSP) à un module |
+| `lecteur.android.feature` | modules `:feature:*` : bibliothèque, Compose, Hilt et `:core:ui` |
 
 ## Prérequis
 
