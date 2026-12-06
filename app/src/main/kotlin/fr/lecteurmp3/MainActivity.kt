@@ -13,11 +13,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * Point d'entrée provisoire : vérifie que le projet compile et s'installe.
  * Le thème (GIRA-24), la navigation (GIRA-22) et les écrans (GIRA-25) viendront remplacer ce contenu.
  */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
