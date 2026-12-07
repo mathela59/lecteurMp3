@@ -12,7 +12,7 @@
 
 ## Source de tickets
 
-- **Type** : `autre`
+- **Type** : `gira`
 - **Clé projet JIRA** : `sans objet`
 - **Projet gitlab** : `sans objet`
 - **Host GitLab** : `git@github.com:mathela59/lecteurMp3.git`
