@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlists_title">Playlists</string>
+    <string name="playlists_empty_title">Aucune playlist pour l’instant</string>
+    <string name="playlists_empty_message">Tes playlists apparaîtront ici.</string>
+</resources>

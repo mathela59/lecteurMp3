@@ -18,10 +18,10 @@ backend, pas de compte utilisateur, pas d'iOS (même à terme).
   dans les paramètres développeur d'Android Auto (GIRA-185) ;
 - `minSdk` = version du téléphone (36) : pas de code de compatibilité.
 
-**État au 2026-12-06 :** squelette. Socle d'architecture posé (GIRA-17 : Hilt, dispatchers
-injectés dans `:core:common`, conventions MVVM). Les autres modules sont déclarés mais vides ;
-`app/src/main/kotlin/fr/lecteurmp3/MainActivity.kt` est un écran provisoire (remplacé par
-GIRA-22 navigation, GIRA-24 thème, GIRA-25 écrans). Seul savoir technique validé : le
+**État au 2026-12-07 :** squelette navigable. Socle d'architecture posé (GIRA-17 : Hilt, dispatchers
+injectés dans `:core:common`, conventions MVVM). Navigation et écrans vides en place (GIRA-21 :
+Navigation Compose type-safe, bord à bord, thème sombre minimal, 6 écrans squelettes dans
+`feature/*`). `:core:data` et `:core:player` sont encore vides. Seul savoir technique validé : le
 spike ID3 (`spikes/id3-tags/RAPPORT.md`, GIRA-217).
 
 Flux cible :
@@ -47,6 +47,7 @@ stockage partagé (accès à tous les fichiers acceptable, usage personnel).
 | Tags ID3 | jaudiotagger 3.0.1 | validé, GIRA-217 |
 | Build | AGP 9.5.3, plugins de convention `build-logic/`, catalogue de versions | `build-logic/convention/` |
 | Injection | Hilt 2.61 (KSP 2.3.15), `androidx.hilt` 1.4.0 ; coroutines 1.11.0 | GIRA-18, GIRA-20 |
+| Navigation | Navigation Compose 2.10.2 (routes type-safe `@Serializable`, kotlinx-serialization 1.13.0), retour prédictif | GIRA-22 |
 | Cible | minSdk 36, targetSdk 36, compileSdk 37.2, Java/Kotlin 21 | `libs.versions.toml`, `ProjectExtensions.kt` |
 
 > **compileSdk 37.2** : imposé par Compose BOM 2026.12.00 (`androidx.compose.ui` 1.13 exige
@@ -57,7 +58,6 @@ Prévus par le backlog, pas encore déclarés dans le build :
 
 | Brique | Usage | Ticket |
 |---|---|---|
-| Navigation Compose (type-safe) | navigation, retour prédictif | GIRA-22 |
 | Room (+ FTS4) | bibliothèque, playlists, livres, index de recherche | GIRA-42, GIRA-150 |
 | DataStore | préférences, réglages d'égaliseur | GIRA-174 |
 | WorkManager | rescan périodique | GIRA-51 |
@@ -92,16 +92,38 @@ commit à ce jour** (2026-12-06).
 - `lecteur.android.compose` : active Compose et ajoute BOM, ui, material3, tooling.
 - `lecteur.android.hilt` : KSP + plugin Hilt + `hilt-android` / `hilt-android-compiler`.
 - `lecteur.android.feature` = library + compose + hilt + `:core:ui` + lifecycle-compose +
-  `hilt-lifecycle-viewmodel-compose`.
+  `hilt-lifecycle-viewmodel-compose` + plugin de sérialisation Kotlin, `navigation-compose`,
+  `kotlinx-serialization-core` (routes type-safe, GIRA-22).
 - Release de `:app` : R8 minify + shrink resources (`app/build.gradle.kts`). APK release
   encore non signé (keystore : GIRA-35).
 
 ### Point d'entrée (`app/`)
 
 - `LecteurApplication` (`@HiltAndroidApp`, déclarée dans le manifeste) : racine du graphe Hilt.
-- `MainActivity` provisoire (`@AndroidEntryPoint`) : `enableEdgeToEdge()` + `darkColorScheme()` par défaut.
-  Défaut connu : les icônes de la barre d'état restent sombres sur fond sombre quand le
-  système est en thème clair → à traiter avec le thème (GIRA-24, `SystemBarStyle.dark`).
+- `MainActivity` (`@AndroidEntryPoint`) : `enableEdgeToEdge` avec `SystemBarStyle.dark`
+  (barres système transparentes, icônes claires même si le système est en thème clair),
+  puis `LecteurTheme { LecteurApp() }`.
+- `ui/LecteurApp.kt` : coquille `Scaffold` — barre du haut (titre de l'onglet, accès
+  Lecteur et Réglages) et `NavigationBar` à 4 onglets, affichées seulement sur les onglets.
+  `contentWindowInsets = 0` : les barres gèrent les barres système, chaque écran les insets
+  restants.
+- `navigation/LecteurNavHost.kt` : graphe unique, départ sur Musique. Chaque feature
+  expose `XxxRoute` (`@Serializable data object`), `NavGraphBuilder.xxxScreen()` et
+  `NavController.navigateToXxx()` dans son paquet `navigation` ; seul `:app` les assemble.
+  `navigation/TopLevelDestination.kt` : les 4 onglets (Musique → `:feature:library`,
+  Livres → `:feature:audiobooks`, Playlists, Recherche). Lecteur et Réglages sont des
+  destinations plein écran avec retour.
+- Changement d'onglet : `popUpTo(start) { saveState }`, `launchSingleTop`, `restoreState`
+  (une pile par onglet). Retour prédictif : `android:enableOnBackInvokedCallback="true"`
+  dans le manifeste, animations gérées par Navigation Compose.
+
+### UI partagée (`core/ui`)
+
+- `theme/` : `LecteurTheme`, schéma sombre unique d'après les maquettes, accent ambre ;
+  ni thème clair ni couleurs dynamiques Material You (GIRA-24).
+- `icon/LecteurIcons` : icônes provisoires (tracés Material) en un seul point d'entrée,
+  à remplacer par les icônes au trait de GIRA-248.
+- `component/EmptyScreenContent` : contenu d'un écran encore vide (titre et message).
 
 ### Tags ID3
 

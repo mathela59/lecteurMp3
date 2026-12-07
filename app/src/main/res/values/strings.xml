@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lecteur MP3</string>
+    <string name="tab_music">Musique</string>
+    <string name="tab_books">Livres</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="tab_search">Recherche</string>
+    <string name="action_open_player">Ouvrir le lecteur</string>
+    <string name="action_open_settings">Ouvrir les réglages</string>
 </resources>

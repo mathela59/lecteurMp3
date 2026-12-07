@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audiobooks_title">Livres</string>
+    <string name="audiobooks_empty_title">Aucun livre audio pour l’instant</string>
+    <string name="audiobooks_empty_message">Tes livres audio apparaîtront ici.</string>
+</resources>

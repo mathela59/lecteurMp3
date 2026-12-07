@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Recherche</string>
+    <string name="search_empty_title">Rechercher dans ta musique</string>
+    <string name="search_empty_message">Titres, artistes, albums et livres audio.</string>
+</resources>

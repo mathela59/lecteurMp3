@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_title">Lecteur</string>
+    <string name="player_empty_title">Rien en lecture</string>
+    <string name="player_empty_message">Choisis un morceau pour lancer la lecture.</string>
+</resources>

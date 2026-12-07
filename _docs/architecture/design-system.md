@@ -1,6 +1,6 @@
 # Design system — Socle d'interface (le « comment on construit l'UI »)
 
-> **État lecteurMp3 (2026-12-06) :** rien n'est encore codé (seul un `darkColorScheme()` par défaut dans `MainActivity.kt`). Le socle sera produit par GIRA-242 « Thème Compose et composants de base » (tickets GIRA-243 à GIRA-248). La section **« Cible issue des maquettes »** ci-dessous fixe la direction choisie ; les sections 1 à 4 (gabarit) seront remplies avec le code réel.
+> **État lecteurMp3 (2026-12-07) :** thème minimal codé (GIRA-24, `core/ui/.../theme/`) : schéma sombre unique avec les couleurs des maquettes ci-dessous et l'accent ambre fixe. Pas encore de typographie ni d'accent tiré de la pochette. Icônes provisoires : `LecteurIcons` (`core/ui/.../icon/`). Barre de navigation : `NavigationBar` Material 3 standard dans `app/.../ui/LecteurApp.kt`, en attendant le composant canonique. Le socle sera produit par GIRA-242 « Thème Compose et composants de base » (tickets GIRA-243 à GIRA-248). La section **« Cible issue des maquettes »** ci-dessous fixe la direction choisie ; les sections 1 à 4 (gabarit) seront remplies avec le code réel.
 
 ## Cible issue des maquettes (non encore implémentée)
 

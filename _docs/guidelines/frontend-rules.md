@@ -17,7 +17,7 @@
 
 ## Conventions transverses (tous domaines)
 
-> **État lecteurMp3 (2026-12-06) :** aucune convention encore appliquée dans le code.
+> **État lecteurMp3 (2026-12-07) :** navigation, bord à bord et thème appliqués par GIRA-21 (cf. « Navigation & insets »).
 > Les points marqués « décidé » viennent du cadrage et des maquettes ; les autres restent
 > à fixer.
 
@@ -30,6 +30,19 @@
 - **Retour prédictif** supporté (Navigation Compose, GIRA-22).
 - Chaque écran gère explicitement ses états **vide, chargement et permission manquante**
   (GIRA-67).
+
+### Navigation & insets (GIRA-21)
+
+- Chaque feature expose dans son paquet `navigation` : `XxxRoute` (`@Serializable`),
+  `NavGraphBuilder.xxxScreen(...)` et `NavController.navigateToXxx()`. Le graphe est
+  assemblé uniquement dans `:app` (`LecteurNavHost`) ; un écran ne reçoit jamais de
+  `NavController`, seulement des lambdas (`onBack`, `onXxxClick`).
+- Un écran d'onglet est affiché sous la barre du haut et la barre de navigation de
+  `LecteurApp`. Un écran plein écran (Lecteur, Réglages) a son propre `Scaffold` avec
+  `TopAppBar` et bouton retour.
+- Insets : tout parent qui applique un `padding(innerPadding)` le **consomme**
+  (`consumeWindowInsets(innerPadding)`). Le contenu ajoute ensuite `safeDrawingPadding()`,
+  qui n'applique que les insets restants : jamais de double marge.
 
 ### Composants & design system
 
