@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_title">Musique</string>
+    <string name="library_empty_title">Aucun morceau pour l’instant</string>
+    <string name="library_empty_message">Les morceaux de ton téléphone apparaîtront ici.</string>
+</resources>
